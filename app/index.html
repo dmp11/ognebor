@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>ОГНЕБОР — Калькулятор</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="8" y="6" width="36" height="52" rx="3" fill="none" stroke="#24292E" stroke-width="4"/>
+        <rect x="14" y="14" width="12" height="12" rx="1" fill="none" stroke="#24292E" stroke-width="3"/>
+        <rect x="14" y="32" width="12" height="12" rx="1" fill="none" stroke="#24292E" stroke-width="3"/>
+        <circle cx="38" cy="34" r="2.5" fill="#24292E"/>
+        <path d="M50 6 L58 6 L58 58 L50 58 Z" fill="none" stroke="#24292E" stroke-width="3"/>
+        <rect x="51.5" y="18" width="5" height="14" fill="#F25C05"/>
+      </svg>
+      <div>
+        <h1>ОГНЕБОР</h1>
+        <div class="subtitle">Калькулятор противопожарных дверей</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="sync-banner" class="sync-banner hidden"></div>
+
+  <main>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="calc" role="tab">Калькулятор</button>
+      <button class="tab" data-tab="history" role="tab">История</button>
+      <button class="tab" data-tab="help" role="tab">Справка</button>
+      <button class="tab" data-tab="settings" role="tab">Настройки</button>
+    </nav>
+
+    <section id="tab-calc" class="tab-panel active">
+      <form id="calc-form" class="card" autocomplete="off">
+        <div class="grid2">
+          <label>Тип полотна
+            <select id="doorType" required></select>
+          </label>
+          <label>Класс огнестойкости
+            <select id="fireClass" required></select>
+          </label>
+          <label>Окраска
+            <select id="paint" required></select>
+          </label>
+          <label>Остекление
+            <select id="glazing" required></select>
+          </label>
+          <label>Регион доставки
+            <select id="region" required></select>
+          </label>
+          <label>Количество дверей
+            <input id="quantity" type="number" min="1" max="20" value="1" required />
+          </label>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <span class="label">Размеры (мм)</span>
+            <div class="toggle" role="group" aria-label="Тип размера">
+              <button type="button" class="toggle-btn active" data-size-mode="opening">Указан проём</button>
+              <button type="button" class="toggle-btn" data-size-mode="leaf">Указано полотно</button>
+            </div>
+          </div>
+          <div class="grid2">
+            <label>Ширина
+              <input id="width" type="number" min="600" max="1200" value="900" required />
+            </label>
+            <label>Высота
+              <input id="height" type="number" min="1900" max="2300" value="2100" required />
+            </label>
+          </div>
+          <div id="opening-hint" class="hint">При указании проёма ширина полотна = ширина проёма − 35 мм (для расчёта площади).</div>
+        </div>
+
+        <div class="field-group">
+          <div class="label">Фурнитура</div>
+          <div id="hardware-list" class="checkbox-list"></div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="mounting" />
+          <span>Включить монтаж</span>
+        </label>
+
+        <div id="form-warning" class="warning hidden"></div>
+        <div id="form-error" class="error hidden"></div>
+
+        <button type="submit" class="btn-primary" id="calc-btn">Рассчитать</button>
+      </form>
+
+      <div id="result" class="card result hidden" aria-live="polite">
+        <h2>Результат расчёта</h2>
+        <div class="result-rows">
+          <div class="row"><span>Дверь</span><span class="mono" id="r-door"></span></div>
+          <div class="row"><span>Фурнитура</span><span class="mono" id="r-hw"></span></div>
+          <div class="row"><span>Доставка</span><span class="mono" id="r-delivery"></span></div>
+          <div class="row" id="r-mount-row"><span>Монтаж</span><span class="mono" id="r-mount"></span></div>
+          <div class="row total"><span>Итого</span><span class="mono" id="r-total"></span></div>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn-secondary" id="btn-pdf">Экспорт в PDF</button>
+          <button type="button" class="btn-secondary" id="btn-share">Отправить</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="panel-header">
+          <h2>История расчётов</h2>
+          <button type="button" class="btn-ghost" id="btn-clear-history">Очистить</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-help" class="tab-panel">
+      <div class="card">
+        <h2>Справка</h2>
+        <div id="help-content" class="help-content">Загрузка...</div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <h2>Настройки</h2>
+        <label>Ссылка на таблицу (прямой URL Яндекс Диска)
+          <input id="sheet-url" type="url" placeholder="https://disk.yandex.ru/..." />
+        </label>
+        <div class="settings-actions">
+          <button type="button" class="btn-primary" id="btn-sync">Обновить сейчас</button>
+        </div>
+        <div id="sync-status" class="hint"></div>
+        <div class="hint">Приложение читает все цены, коэффициенты, регионы и примеры из xlsx-файла. При отсутствии сети используется последняя сохранённая версия.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
